@@ -55,6 +55,10 @@ const sortPlacesByDistance = (places: PlaceSummary[]) =>
       (placeB.distanceMeters ?? Number.POSITIVE_INFINITY),
   );
 
+const getLocationLabel = (locationValue: string) =>
+  SAN_JUAN_LOCATIONS.find((location) => location.value === locationValue)?.label ??
+  locationValue.replace(", Argentina", "");
+
 export function PlacesApp() {
   const heroSectionRef = useRef<HTMLElement | null>(null);
   const searchSectionRef = useRef<HTMLElement | null>(null);
@@ -261,6 +265,13 @@ export function PlacesApp() {
     ? manualLocation
     : "";
   const showResetButton = activeStep !== "search" || Boolean(selectedCategory) || results.length > 0;
+  const activeCategoryLabel =
+    QUICK_CATEGORIES.find((category) => category.id === selectedCategory)?.label ?? DEFAULT_QUERY;
+  const googleMapsFallbackUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    `${activeCategoryLabel} en ${getLocationLabel(manualLocation)}, San Juan, Argentina`,
+  )}`;
+  const shouldShowGoogleMapsFallback =
+    activeStep !== "search" && Boolean(selectedCategory) && results.length <= 2;
 
   return (
     <main className="shell">
@@ -379,6 +390,21 @@ export function PlacesApp() {
             <div className="resultsTools">
               <span>Mas cercano primero</span>
               <small>Ordenado por distancia</small>
+            </div>
+          ) : null}
+
+          {shouldShowGoogleMapsFallback ? (
+            <div className="googleFallbackCard">
+              <div>
+                <strong>Quieres buscar mas opciones?</strong>
+                <p>
+                  Si ves pocos resultados aca, podes abrir esta misma busqueda en
+                  Google Maps.
+                </p>
+              </div>
+              <a className="primaryButton" href={googleMapsFallbackUrl}>
+                Buscar esta categoria en Google Maps
+              </a>
             </div>
           ) : null}
 
